@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # OpenCart 3.0.3 runs on PHP 7.4; OpenCart 3.0.5 and 4.1 ask for 8.1 or later.
+        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, openssl, zip
+          coverage: none
+      - run: find core tests tools opencart-3 opencart-4 -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: php tests/run.php
+      # The committed packages are what a merchant installs, so they are built from this source.
+      - run: php tools/build.php --check

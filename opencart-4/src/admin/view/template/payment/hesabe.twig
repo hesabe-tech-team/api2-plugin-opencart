@@ -1,0 +1,142 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-payment" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a></div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if success %}
+      <div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> {{ success }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    {% endif %}
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-payment" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <fieldset>
+            <legend>{{ text_section_account }}</legend>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
+              <div class="col-sm-10">
+                <div class="form-check form-switch form-switch-lg">
+                  <input type="hidden" name="payment_hesabe_status" value="0"/>
+                  <input type="checkbox" name="payment_hesabe_status" value="1" id="input-status" class="form-check-input"{% if payment_hesabe_status %} checked{% endif %}/>
+                </div>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label for="input-environment" class="col-sm-2 col-form-label">{{ entry_environment }}</label>
+              <div class="col-sm-10">
+                <select name="payment_hesabe_environment" id="input-environment" class="form-select">
+                  <option value="sandbox"{% if payment_hesabe_environment != 'production' %} selected{% endif %}>{{ text_sandbox }}</option>
+                  <option value="production"{% if payment_hesabe_environment == 'production' %} selected{% endif %}>{{ text_production }}</option>
+                </select>
+                <div class="form-text">{{ help_environment }}</div>
+              </div>
+            </div>
+            <div class="row mb-3 required">
+              <label for="input-merchant-code" class="col-sm-2 col-form-label">{{ entry_merchant_code }}</label>
+              <div class="col-sm-10">
+                <input type="text" name="payment_hesabe_merchant_code" value="{{ payment_hesabe_merchant_code|escape }}" placeholder="{{ entry_merchant_code }}" id="input-merchant-code" class="form-control" autocomplete="off"/>
+                <div class="form-text">{{ help_keys }}</div>
+                <div id="error-merchant-code" class="invalid-feedback"></div>
+              </div>
+            </div>
+            <div class="row mb-3 required">
+              <label for="input-access-code" class="col-sm-2 col-form-label">{{ entry_access_code }}</label>
+              <div class="col-sm-10">
+                <input type="password" name="payment_hesabe_access_code" value="{{ payment_hesabe_access_code|escape }}" placeholder="{{ entry_access_code }}" id="input-access-code" class="form-control" autocomplete="new-password"/>
+                <div id="error-access-code" class="invalid-feedback"></div>
+              </div>
+            </div>
+            <div class="row mb-3 required">
+              <label for="input-secret-key" class="col-sm-2 col-form-label">{{ entry_secret_key }}</label>
+              <div class="col-sm-10">
+                <input type="password" name="payment_hesabe_secret_key" value="{{ payment_hesabe_secret_key|escape }}" placeholder="{{ entry_secret_key }}" id="input-secret-key" class="form-control" autocomplete="new-password"/>
+                <div class="form-text">{{ help_secret_key }}</div>
+                <div id="error-secret-key" class="invalid-feedback"></div>
+              </div>
+            </div>
+            <div class="row mb-3 required">
+              <label for="input-iv-key" class="col-sm-2 col-form-label">{{ entry_iv_key }}</label>
+              <div class="col-sm-10">
+                <input type="password" name="payment_hesabe_iv_key" value="{{ payment_hesabe_iv_key|escape }}" placeholder="{{ entry_iv_key }}" id="input-iv-key" class="form-control" autocomplete="new-password"/>
+                <div class="form-text">{{ help_iv_key }}</div>
+                <div id="error-iv-key" class="invalid-feedback"></div>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{{ text_section_checkout }}</legend>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label">{{ entry_display }}</label>
+              <div class="col-sm-10">
+                <div class="form-check">
+                  <input type="radio" name="payment_hesabe_display" value="methods" id="input-display-methods" class="form-check-input"{% if payment_hesabe_display != 'page' %} checked{% endif %}/>
+                  <label for="input-display-methods" class="form-check-label">{{ text_display_methods }}</label>
+                </div>
+                <div class="form-check">
+                  <input type="radio" name="payment_hesabe_display" value="page" id="input-display-page" class="form-check-input"{% if payment_hesabe_display == 'page' %} checked{% endif %}/>
+                  <label for="input-display-page" class="form-check-label">{{ text_display_page }}</label>
+                </div>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label">{{ entry_methods }}</label>
+              <div class="col-sm-10">
+                <div id="input-methods">
+                  {% for method in methods %}
+                    <div class="form-check">
+                      <input type="checkbox" name="payment_hesabe_methods[]" value="{{ method.key }}" id="input-method-{{ method.key }}" class="form-check-input"{% if method.ticked %} checked{% endif %}/>
+                      <label for="input-method-{{ method.key }}" class="form-check-label">{{ method.name }}{% if not method.available %} <span class="badge bg-secondary">{{ text_not_on_account }}</span>{% endif %}</label>
+                    </div>
+                  {% endfor %}
+                </div>
+                <div class="form-text">{{ help_methods }}</div>
+                <div id="error-methods" class="invalid-feedback"></div>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label for="input-order-status" class="col-sm-2 col-form-label">{{ entry_order_status }}</label>
+              <div class="col-sm-10">
+                <select name="payment_hesabe_order_status_id" id="input-order-status" class="form-select">
+                  {% for order_status in order_statuses %}
+                    <option value="{{ order_status.order_status_id }}"{% if order_status.order_status_id == payment_hesabe_order_status_id %} selected{% endif %}>{{ order_status.name }}</option>
+                  {% endfor %}
+                </select>
+                <div class="form-text">{{ help_order_status }}</div>
+                <div id="error-order-status" class="invalid-feedback"></div>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label for="input-geo-zone" class="col-sm-2 col-form-label">{{ entry_geo_zone }}</label>
+              <div class="col-sm-10">
+                <select name="payment_hesabe_geo_zone_id" id="input-geo-zone" class="form-select">
+                  <option value="0">{{ text_all_zones }}</option>
+                  {% for geo_zone in geo_zones %}
+                    <option value="{{ geo_zone.geo_zone_id }}"{% if geo_zone.geo_zone_id == payment_hesabe_geo_zone_id %} selected{% endif %}>{{ geo_zone.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label for="input-sort-order" class="col-sm-2 col-form-label">{{ entry_sort_order }}</label>
+              <div class="col-sm-10">
+                <input type="text" name="payment_hesabe_sort_order" value="{{ payment_hesabe_sort_order|escape }}" placeholder="{{ entry_sort_order }}" id="input-sort-order" class="form-control"/>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

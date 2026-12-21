@@ -1,0 +1,8 @@
+{
+  "name": "Hesabe",
+  "description": "Payments with Hesabe: KNET, cards, American Express, Apple Pay, Google Pay and Samsung Pay, each listed on the checkout.",
+  "code": "hesabe",
+  "version": "2.0.0",
+  "author": "Hesabe",
+  "link": "https://www.hesabe.com"
+}

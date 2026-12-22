@@ -53,7 +53,8 @@ class ControllerExtensionPaymentHesabe extends Controller {
 				// The reason is for the merchant. It can name the account, so the shopper does not see it.
 				$this->log->write('Hesabe: order ' . (int)$this->session->data['order_id'] . ' could not start a payment. ' . $exception->getMessage());
 
-				$json['error'] = $this->language->get('error_start');
+				// An order outside the range of the method, such as one too small for Deema.
+				$json['error'] = $this->language->get($exception->getCode() === HesabeException::AMOUNT_OUT_OF_RANGE ? 'error_amount' : 'error_start');
 			}
 		}
 

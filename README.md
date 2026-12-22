@@ -2,10 +2,11 @@
 
 The extension adds Hesabe to an OpenCart checkout. Each payment method on your Hesabe
 account is its own entry on the checkout: KNET, credit or debit card, American Express,
-Apple Pay, Google Pay and Samsung Pay. A setting picks which of them are listed, or
-replaces them with one entry that opens Hesabe's payment page with every method.
+Apple Pay, Google Pay, Samsung Pay and Deema. A setting picks which of them are listed,
+or replaces them with one entry that opens Hesabe's payment page with every method.
 
-The shopper pays on Hesabe's page (KNET's own page for KNET) and comes back to the shop.
+The shopper pays on Hesabe's page (KNET's own page for KNET, Deema's for Deema) and comes
+back to the shop.
 An order is marked paid only after Hesabe confirms the payment, in its answer to the
 Transaction Enquiry or in a webhook it signed. An order that is not paid stays out of the
 order list.
@@ -127,6 +128,7 @@ The settings page is the same on OpenCart 3:
 | Apple Pay (KNET) | `11` or `12` | Hesabe's page with Apple Pay (KNET) |
 | Google Pay | `16` | Hesabe's page with Google Pay |
 | Samsung Pay | `20` | Hesabe's page with Samsung Pay |
+| Deema | `18` | Deema's page |
 | The one entry | `0` | Hesabe's page with every method of the account |
 
 Apple Pay is two entries, the two that Hesabe's own page lists. **Apple Pay** stands for
@@ -138,6 +140,13 @@ type `11` with Apple Pay (KNET) alone; a session of type `9` shows both.
 
 The Apple Pay entries, Google Pay and Samsung Pay are listed for every shopper, whatever
 their device. Tick them when your shoppers can use them.
+
+Deema is Hesabe's buy now, pay later method. Hesabe starts a Deema payment only for an
+amount in Deema's range: on the sandbox in December 2026 that is 10.000 KWD or more
+(9.999 KWD is refused; so is 30.000 USD, and 40.000 USD is accepted). The entry is listed
+for every order. A shopper who picks it for a smaller one stays on the checkout and
+reads "This payment method is not available for the total of this order. Choose another
+payment method."
 
 ## Step 4. Make a test payment
 
@@ -327,6 +336,9 @@ from 7.4 to 8.5.
   again: that installs it again.
 - **"The payment could not be started."** Hesabe refused the payment session. The reason
   is in OpenCart's error log, in a line that starts with "Hesabe:".
+- **"This payment method is not available for the total of this order."** Hesabe refused
+  the session because the amount is outside the method's range (code 527 in the error
+  log). Deema is the method that has one.
 - **The shopper paid and the order is still missing.** The shopper did not come back and
   the webhook did not reach the shop. Hesabe must be able to reach the shop's address
   over the internet. Find the payment in the Merchant Panel by the order number, then

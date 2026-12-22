@@ -205,7 +205,7 @@ same('webhook fields are text', ['reference_number' => '41', 'token' => '8422171
 
 // --- Methods ---
 
-same('the methods, in order', ['knet', 'card', 'amex', 'applepay', 'applepay_knet', 'googlepay', 'samsungpay'], Methods::keys());
+same('the methods, in order', ['knet', 'card', 'amex', 'applepay', 'applepay_knet', 'googlepay', 'samsungpay', 'deema'], Methods::keys());
 same('KNET is type 1', 1, Methods::paymentType('knet', [1, 2]));
 same('cards use CyberSource when the account has no MPGS', 5, Methods::paymentType('card', [1, 5, 7]));
 same('cards use MPGS before the account was read', 2, Methods::paymentType('card', []));
@@ -214,6 +214,8 @@ same('Apple Pay (KNET) uses KNET debit', 11, Methods::paymentType('applepay_knet
 check('Apple Pay is not offered on an account with KNET Apple Pay alone', !Methods::isAvailable('applepay', [1, 11]) && Methods::isAvailable('applepay_knet', [1, 11]));
 check('Apple Pay (KNET) is not offered on an account with card Apple Pay alone', Methods::isAvailable('applepay', [1, 9]) && !Methods::isAvailable('applepay_knet', [1, 9]));
 check('an account with both gets both entries', Methods::isAvailable('applepay', [10, 11]) && Methods::isAvailable('applepay_knet', [10, 11]));
+same('Deema is type 18', 18, Methods::paymentType('deema', [1, 18]));
+check('Deema is offered on an account that has it', Methods::isAvailable('deema', [1, 18]) && !Methods::isAvailable('deema', [1, 2]));
 same('the Hesabe page is type 0', 0, Methods::paymentType(Methods::ALL, [1, 2]));
 check('a method the account lacks is not offered', !Methods::isAvailable('amex', [1, 2]));
 check('a ticked method is offered before the account was read', Methods::isAvailable('amex', []));
@@ -250,6 +252,18 @@ same('checkout sends the fields encrypted, merchant code first', '{"merchantCode
 check('the keys are not in the request body', strpos((string)$sent[0]['body'], SECRET) === false && strpos((string)$sent[0]['body'], ACCESS) === false);
 
 throws('a refusal keeps Hesabe\'s reason', static function (): void { client([[422, Crypt::encrypt('{"status":false,"code":506,"message":"The email must be a valid email address."}', SECRET, IV)]])->checkout([]); }, 'The email must be a valid email address. (code 506)');
+try {
+    client([[200, Crypt::encrypt('{"status":false,"code":527,"message":"Amount is not valid for the selected payment type. It must be within the allowed range."}', SECRET, IV)]])->checkout(['paymentType' => 18]);
+    check('an amount out of range is refused', false);
+} catch (HesabeException $exception) {
+    same('a refusal keeps Hesabe\'s code', HesabeException::AMOUNT_OUT_OF_RANGE, $exception->getCode());
+    check('and its words', strpos($exception->getMessage(), 'within the allowed range. (code 527)') !== false);
+}
+try {
+    client([[0, '']])->checkout([]);
+} catch (HesabeException $exception) {
+    same('a failure without a code has code 0', 0, $exception->getCode());
+}
 throws('an answer that cannot be read names the keys', static function (): void { client([[200, 'ffff']])->checkout([]); }, 'Check the keys');
 throws('no answer says so', static function (): void { client([[0, '']])->checkout([]); }, 'could not be reached');
 throws('a session without a token is refused', static function (): void { client([[200, Crypt::encrypt('{"status":true,"response":{"data":"D"}}', SECRET, IV)]])->checkout([]); }, 'without a payment session');

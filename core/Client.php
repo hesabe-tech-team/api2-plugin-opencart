@@ -87,7 +87,7 @@ final class Client
 
         $json = $this->read($answer);
         if ($status < 200 || $status >= 300 || $json === null || empty($json['status'])) {
-            throw new HesabeException($this->refusal($status, $json));
+            throw $this->refused($status, $json);
         }
         $data = isset($json['response']['data']) && is_string($json['response']['data']) ? $json['response']['data'] : '';
         $token = isset($json['token']) && is_scalar($json['token']) ? (string)$json['token'] : '';
@@ -121,14 +121,14 @@ final class Client
         }
         $json = $this->read($answer);
         if ($status !== 200 || $json === null) {
-            throw new HesabeException($this->refusal($status, $json));
+            throw $this->refused($status, $json);
         }
         if (array_key_exists('status', $json) && $json['status'] === false) {
             $message = isset($json['message']) && is_string($json['message']) ? $json['message'] : '';
             if (stripos($message, 'not found') !== false) {
                 return [];
             }
-            throw new HesabeException($this->refusal($status, $json));
+            throw $this->refused($status, $json);
         }
 
         $records = isset($json['results']['data']) && is_array($json['results']['data']) ? $json['results']['data'] : [];
@@ -181,7 +181,7 @@ final class Client
         $json = $this->read($answer);
         $listed = $json['response']['paymentMethods'] ?? null;
         if ($status !== 200 || !is_array($listed)) {
-            throw new HesabeException($this->refusal($status, $json));
+            throw $this->refused($status, $json);
         }
 
         $types = [];
@@ -208,6 +208,18 @@ final class Client
         $json = json_decode($answer, true, 512, JSON_BIGINT_AS_STRING);
 
         return is_array($json) ? $json : null;
+    }
+
+    /**
+     * The exception for a call Hesabe did not accept, with Hesabe's own code when it gave one.
+     *
+     * @param array<string, mixed>|null $json
+     */
+    private function refused(int $status, ?array $json): HesabeException
+    {
+        $code = $json['code'] ?? null;
+
+        return new HesabeException($this->refusal($status, $json), is_int($code) || (is_string($code) && ctype_digit($code)) ? (int)$code : 0);
     }
 
     /**

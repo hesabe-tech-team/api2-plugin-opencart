@@ -27,6 +27,9 @@ final class Methods
      * Pay (KNET)" for 11 KNET debit and 12 KNET credit. On the sandbox in December 2026 a
      * session of type 10 or 13 opens Hesabe's page with "Apple Pay", one of type 11 with "Apple
      * Pay (Knet)", and one of type 9 with both.
+     *
+     * Deema (18) is paid on Deema's own page. Hesabe starts a Deema session only for an amount
+     * in its range: see HesabeException::AMOUNT_OUT_OF_RANGE.
      */
     private const TYPES = [
         'knet' => [1],
@@ -36,6 +39,7 @@ final class Methods
         'applepay_knet' => [11, 12],
         'googlepay' => [16],
         'samsungpay' => [20],
+        'deema' => [18],
     ];
 
     /**

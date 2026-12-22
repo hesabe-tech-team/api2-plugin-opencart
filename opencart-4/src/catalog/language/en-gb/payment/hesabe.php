@@ -12,6 +12,7 @@ $_['text_method_knet']       = 'KNET';
 $_['text_method_card']       = 'Credit or debit card';
 $_['text_method_amex']       = 'American Express';
 $_['text_method_applepay']   = 'Apple Pay';
+$_['text_method_applepay_knet'] = 'Apple Pay (KNET)';
 $_['text_method_googlepay']  = 'Google Pay';
 $_['text_method_samsungpay'] = 'Samsung Pay';
 $_['text_returning']         = 'Returning to the shop';

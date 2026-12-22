@@ -12,6 +12,7 @@ $_['text_method_knet']       = 'كي نت';
 $_['text_method_card']       = 'بطاقة ائتمان أو خصم';
 $_['text_method_amex']       = 'أمريكان إكسبريس';
 $_['text_method_applepay']   = 'Apple Pay';
+$_['text_method_applepay_knet'] = 'Apple Pay (كي نت)';
 $_['text_method_googlepay']  = 'Google Pay';
 $_['text_method_samsungpay'] = 'Samsung Pay';
 $_['text_returning']         = 'جارٍ العودة إلى المتجر';

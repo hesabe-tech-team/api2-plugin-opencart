@@ -205,11 +205,15 @@ same('webhook fields are text', ['reference_number' => '41', 'token' => '8422171
 
 // --- Methods ---
 
-same('the methods, in order', ['knet', 'card', 'amex', 'applepay', 'googlepay', 'samsungpay'], Methods::keys());
+same('the methods, in order', ['knet', 'card', 'amex', 'applepay', 'applepay_knet', 'googlepay', 'samsungpay'], Methods::keys());
 same('KNET is type 1', 1, Methods::paymentType('knet', [1, 2]));
 same('cards use CyberSource when the account has no MPGS', 5, Methods::paymentType('card', [1, 5, 7]));
 same('cards use MPGS before the account was read', 2, Methods::paymentType('card', []));
-same('Apple Pay uses the first type the account has', 11, Methods::paymentType('applepay', [1, 11, 13]));
+same('Apple Pay uses the first of its types the account has', 13, Methods::paymentType('applepay', [1, 11, 13]));
+same('Apple Pay (KNET) uses KNET debit', 11, Methods::paymentType('applepay_knet', [1, 9, 11, 13]));
+check('Apple Pay is not offered on an account with KNET Apple Pay alone', !Methods::isAvailable('applepay', [1, 11]) && Methods::isAvailable('applepay_knet', [1, 11]));
+check('Apple Pay (KNET) is not offered on an account with card Apple Pay alone', Methods::isAvailable('applepay', [1, 9]) && !Methods::isAvailable('applepay_knet', [1, 9]));
+check('an account with both gets both entries', Methods::isAvailable('applepay', [10, 11]) && Methods::isAvailable('applepay_knet', [10, 11]));
 same('the Hesabe page is type 0', 0, Methods::paymentType(Methods::ALL, [1, 2]));
 check('a method the account lacks is not offered', !Methods::isAvailable('amex', [1, 2]));
 check('a ticked method is offered before the account was read', Methods::isAvailable('amex', []));

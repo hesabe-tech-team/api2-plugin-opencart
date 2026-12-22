@@ -172,8 +172,8 @@ same('decrypt reads a zero-padded answer', '{"status":true}', Crypt::decrypt('e0
 same('decrypt refuses text that is not hex', null, Crypt::decrypt('not hex', SECRET, IV));
 same('decrypt refuses half a block', null, Crypt::decrypt('abcd', SECRET, IV));
 same('encrypt pads a full block when the text fills one', 128, strlen(Crypt::encrypt(str_repeat('a', 32), SECRET, IV)));
-throws('a short Secret Key is refused', static fn() => Crypt::encrypt('x', 'short', IV), '32 characters');
-throws('a short IV Key is refused', static fn() => Crypt::decrypt($hex, SECRET, 'short'), '16 characters');
+throws('a short Secret Key is refused', static function (): void { Crypt::encrypt('x', 'short', IV); }, '32 characters');
+throws('a short IV Key is refused', static function () use ($hex): void { Crypt::decrypt($hex, SECRET, 'short'); }, '16 characters');
 
 // --- Text ---
 
@@ -245,17 +245,17 @@ check('checkout sends the access code as a header', in_array('accessCode: ' . AC
 same('checkout sends the fields encrypted, merchant code first', '{"merchantCode":"000000","amount":"1.000","paymentType":1}', Crypt::decrypt(substr((string)$sent[0]['body'], 5), SECRET, IV));
 check('the keys are not in the request body', strpos((string)$sent[0]['body'], SECRET) === false && strpos((string)$sent[0]['body'], ACCESS) === false);
 
-throws('a refusal keeps Hesabe\'s reason', static fn() => client([[422, Crypt::encrypt('{"status":false,"code":506,"message":"The email must be a valid email address."}', SECRET, IV)]])->checkout([]), 'The email must be a valid email address. (code 506)');
-throws('an answer that cannot be read names the keys', static fn() => client([[200, 'ffff']])->checkout([]), 'Check the keys');
-throws('no answer says so', static fn() => client([[0, '']])->checkout([]), 'could not be reached');
-throws('a session without a token is refused', static fn() => client([[200, Crypt::encrypt('{"status":true,"response":{"data":"D"}}', SECRET, IV)]])->checkout([]), 'without a payment session');
+throws('a refusal keeps Hesabe\'s reason', static function (): void { client([[422, Crypt::encrypt('{"status":false,"code":506,"message":"The email must be a valid email address."}', SECRET, IV)]])->checkout([]); }, 'The email must be a valid email address. (code 506)');
+throws('an answer that cannot be read names the keys', static function (): void { client([[200, 'ffff']])->checkout([]); }, 'Check the keys');
+throws('no answer says so', static function (): void { client([[0, '']])->checkout([]); }, 'could not be reached');
+throws('a session without a token is refused', static function (): void { client([[200, Crypt::encrypt('{"status":true,"response":{"data":"D"}}', SECRET, IV)]])->checkout([]); }, 'without a payment session');
 $sent = [];
 client([[200, $answer]], $sent)->checkout(['name' => Text::plain(str_repeat('ع', 40), 30)]);
 check('an Arabic name reaches Hesabe whole', strpos((string)Crypt::decrypt(substr((string)$sent[0]['body'], 5), SECRET, IV), str_repeat('ع', 30) . '"') !== false);
 $sent = [];
-throws('text that JSON refuses stops the checkout', static fn() => client([[200, $answer]], $sent)->checkout(['name' => "\xC3\x28"]), 'could not be written');
+throws('text that JSON refuses stops the checkout', static function () use ($answer, &$sent): void { client([[200, $answer]], $sent)->checkout(['name' => "\xC3\x28"]); }, 'could not be written');
 same('before anything is sent', 0, count($sent));
-throws('the merchant code is required', static fn() => new Client('', ACCESS, SECRET, IV, true), 'required');
+throws('the merchant code is required', static function (): void { new Client('', ACCESS, SECRET, IV, true); }, 'required');
 
 $sent = [];
 same('an enquiry that finds nothing is empty (404)', [], client([[404, '']], $sent)->attempts('41'));
@@ -264,7 +264,7 @@ same('an enquiry that finds nothing is empty (message)', [], client([[200, '{"st
 $attempts = client([enquiryAnswer([attempt('T1', 'SUCCESSFUL', '1.000'), attempt('T9', 'FAILED', '1.000', '2026-12-20 11:00:00', '410')])])->attempts('41');
 same('the enquiry keeps the records of the reference', 1, count($attempts));
 same('the enquiry keeps only the fields it acts on', ['reference_number', 'token', 'status', 'amount', 'PaymentID', 'datetime'], array_keys($attempts[0]));
-throws('an enquiry Hesabe refuses is an error', static fn() => client([[200, '{"status":false,"message":"Invalid token"}']])->attempts('41'), 'Invalid token');
+throws('an enquiry Hesabe refuses is an error', static function (): void { client([[200, '{"status":false,"message":"Invalid token"}']])->attempts('41'); }, 'Invalid token');
 
 $sent = [];
 $types = client([[200, $answer], [200, '{"status":true,"response":{"paymentMethods":[1,2,"5",7,7,"x"]}}']], $sent)->accountPaymentTypes('https://example.com/');

@@ -35,7 +35,9 @@ foreach ($packages as $name => $package) {
 
     $target = "$root/$name/hesabe.ocmod.zip";
     $built = is_file($target) ? contents($target) : [];
-    $wanted = array_map(static fn(string $path): string => hash_file('sha256', $path), $files);
+    $wanted = array_map(static function (string $path): string {
+        return hash_file('sha256', $path);
+    }, $files);
     if (!$check && $built === $wanted) {
         echo "$name/hesabe.ocmod.zip is up to date (" . count($files) . " files)\n";
         continue;

@@ -160,6 +160,10 @@ sandbox cards:
 | American Express, approved | `340000000002708`, expiry `09/30`, CVV `1000` |
 | American Express, declined | `370000000000002`, expiry `09/30`, CVV `1000` |
 
+Deema has no card: its sandbox page asks for a mobile number, and an order needs 10.000
+KWD or more to reach it. The Apple Pay, Google Pay and Samsung Pay entries open Hesabe's
+page, where paying needs a device with that wallet.
+
 On OpenCart 4 the payment methods are one group named **Hesabe**:
 
 ![The payment methods on the OpenCart 4 checkout](docs/screenshots/oc4-4-checkout.png)
@@ -279,9 +283,35 @@ Things that matter:
 
 ## What was run
 
-On Hesabe's sandbox, account `842217`, on 20 December 2026, in shops installed from
-OpenCart's release archives, with the packages of this repository installed through
-**Extensions → Installer**.
+On Hesabe's sandbox, account `842217`, in shops installed from OpenCart's release
+archives, with the packages of this repository installed through **Extensions →
+Installer**.
+
+### Version 2.1.0, 22 December 2026
+
+The OpenCart 3.0.3.8 shop ran 2.0.0 and was updated by uploading the new package. In the
+other two the extension was removed and installed again.
+
+| | OpenCart 4.1.0.4, PHP 8.3 | OpenCart 3.0.5.1, PHP 8.3 | OpenCart 3.0.3.8, PHP 7.4 |
+|---|---|---|---|
+| Remove, install, save the settings, read the account's methods | Pass | Pass | Not run |
+| Update from 2.0.0: settings and entries kept, new entries listed once ticked and saved | Not run | Not run | Pass |
+| KNET paid | Pass | Pass | Pass |
+| Visa / Mastercard paid | Pass | Pass | Pass |
+| American Express paid | Pass | Pass | Pass |
+| Apple Pay opens Hesabe's page for type `9`: Apple Pay and Apple Pay (Knet) | Pass | Pass | Pass |
+| Apple Pay (KNET) opens Hesabe's page for type `11`: Apple Pay (Knet) alone | Pass | Pass | Pass |
+| Google Pay, Samsung Pay entries open Hesabe's page | Pass | Pass | Pass |
+| Deema, order under 10.000 KWD: the message, the shopper stays on the checkout | Pass | Pass | Pass |
+| Deema, order of 12.000 KWD or more: Deema's sandbox page opens | Pass | Pass | Pass |
+| Deema refused for the amount, then KNET paid on the same checkout | Pass | Pass | Not run |
+| The new entries and Deema's message in Arabic | Not run | Not run | Pass |
+
+### Version 2.0.0, 20 December 2026
+
+Version 2.1.0 changed which entries the checkout lists and added one message. A payment
+is confirmed the way it was in 2.0.0, and these rows were not run again unless the table
+above has them.
 
 | | OpenCart 4.1.0.4, PHP 8.3 | OpenCart 3.0.5.1, PHP 8.3 | OpenCart 3.0.3.8, PHP 7.4 |
 |---|---|---|---|
@@ -315,6 +345,8 @@ Not run anywhere:
 
 - A payment with Apple Pay, Google Pay or Samsung Pay. Their entries open Hesabe's page
   for that method; nothing was paid there.
+- A payment with Deema. Its entry opens Deema's sandbox page, which asks for a mobile
+  number; nothing was paid there.
 - A Visa or Mastercard that is declined.
 - Production.
 - OpenCart 4.0, OpenCart 2, and a shop with several stores.
@@ -359,6 +391,13 @@ from 7.4 to 8.5.
   keys, then: **Extensions → Extensions → Payments**, uninstall **Hesabe**; **Extensions →
   Installer**, uninstall **Hesabe** and delete it; upload and install the new package as
   in step 2, and enter the settings again.
+- **From 2.0.0 to 2.1.0.** Version 2.1.0 lists Apple Pay as two entries and adds Deema.
+  On OpenCart 3 the settings stay as they were, with the two new methods not ticked: open
+  the Hesabe settings, tick **Apple Pay (KNET)** and **Deema** if you want them, and
+  save. That save also adds their rows to the list of payment extensions. An account
+  that has Apple Pay through KNET alone had it listed as **Apple Pay** in 2.0.0; it is
+  **Apple Pay (KNET)** now. On OpenCart 4 the settings are entered again, and every
+  method starts ticked.
 - **Coming from the packages of 2020 (OpenCart 3).** The earlier **Hesabe KNET** and
   **Hesabe MPGS** extensions and this one are separate extensions with separate settings,
   and they can be installed side by side. Install this one, enter the keys, make a test

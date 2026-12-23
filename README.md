@@ -124,19 +124,21 @@ The settings page is the same on OpenCart 3:
 | KNET | `1` | KNET's page |
 | Credit or debit card | `2` (MPGS) or `5` (CyberSource), whichever the account has | Hesabe's page with the card form |
 | American Express | `7` or `8` | Hesabe's page with the card form |
-| Apple Pay | The first of `9`, `10`, `13`, `14` that the account has | Hesabe's page with Apple Pay |
-| Apple Pay (KNET) | `11` or `12` | Hesabe's page with Apple Pay (KNET) |
+| Apple Pay | `13`. Without it, the first of `9`, `10`, `14` that the account has | Hesabe's page with Apple Pay |
+| Apple Pay (KNET) | `11`. Without it, `12` | Hesabe's page with Apple Pay (KNET) |
 | Google Pay | `16` | Hesabe's page with Google Pay |
 | Samsung Pay | `20` | Hesabe's page with Samsung Pay |
 | Deema | `18` | Deema's page |
 | The one entry | `0` | Hesabe's page with every method of the account |
 
-Apple Pay is two entries, the two that Hesabe's own page lists. **Apple Pay** stands for
-the payment types `9` (MPGS), `10` (CyberSource), `13` (KNET international) and `14`
-(American Express), **Apple Pay (KNET)** for `11` (KNET debit) and `12` (KNET credit).
-Each is listed when the account has one of its types. On the sandbox account in December
-2026 a session of type `10` or `13` opens Hesabe's page with Apple Pay alone and one of
-type `11` with Apple Pay (KNET) alone; a session of type `9` shows both.
+Apple Pay is two entries, the two that Hesabe's own page lists. **Apple Pay** opens
+payment type `13`, Hesabe's credit type for Apple Pay, and **Apple Pay (KNET)** opens
+`11`, KNET debit: the two types Hesabe names for Apple Pay. On an account without `13`,
+**Apple Pay** opens `9` (MPGS), `10` (CyberSource) or `14` (American Express). On one
+without `11`, **Apple Pay (KNET)** opens `12` (KNET credit). Each entry is listed when
+the account has one of its types. On the sandbox account in December 2026 a session of
+type `13` opens Hesabe's page with Apple Pay alone, and one of type `11` with Apple Pay
+(KNET) alone.
 
 The Apple Pay entries, Google Pay and Samsung Pay are listed for every shopper, whatever
 their device. Tick them when your shoppers can use them.

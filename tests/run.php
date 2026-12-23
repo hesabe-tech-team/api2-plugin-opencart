@@ -209,8 +209,11 @@ same('the methods, in order', ['knet', 'card', 'amex', 'applepay', 'applepay_kne
 same('KNET is type 1', 1, Methods::paymentType('knet', [1, 2]));
 same('cards use CyberSource when the account has no MPGS', 5, Methods::paymentType('card', [1, 5, 7]));
 same('cards use MPGS before the account was read', 2, Methods::paymentType('card', []));
-same('Apple Pay uses the first of its types the account has', 13, Methods::paymentType('applepay', [1, 11, 13]));
-same('Apple Pay (KNET) uses KNET debit', 11, Methods::paymentType('applepay_knet', [1, 9, 11, 13]));
+same('Apple Pay opens type 13 on an account that has it', 13, Methods::paymentType('applepay', [1, 9, 10, 11, 13, 14]));
+same('Apple Pay opens type 13 before the account was read', 13, Methods::paymentType('applepay', []));
+same('Apple Pay uses another of its types on an account without 13', 9, Methods::paymentType('applepay', [1, 9, 11, 14]));
+same('Apple Pay (KNET) opens type 11 on an account that has it', 11, Methods::paymentType('applepay_knet', [1, 9, 11, 12, 13]));
+same('Apple Pay (KNET) uses KNET credit on an account without 11', 12, Methods::paymentType('applepay_knet', [1, 12, 13]));
 check('Apple Pay is not offered on an account with KNET Apple Pay alone', !Methods::isAvailable('applepay', [1, 11]) && Methods::isAvailable('applepay_knet', [1, 11]));
 check('Apple Pay (KNET) is not offered on an account with card Apple Pay alone', Methods::isAvailable('applepay', [1, 9]) && !Methods::isAvailable('applepay_knet', [1, 9]));
 check('an account with both gets both entries', Methods::isAvailable('applepay', [10, 11]) && Methods::isAvailable('applepay_knet', [10, 11]));

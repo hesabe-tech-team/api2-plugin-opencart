@@ -19,14 +19,16 @@ final class Methods
     public const EXTENSION_PREFIX = 'hesabe_method_';
 
     /**
-     * For each method, the payment types that stand for it, most general first. An account has
-     * one card gateway or the other (2 MPGS, 5 CyberSource), and one American Express type.
+     * For each method, the payment types that stand for it. A session is started with the first
+     * one the account has. An account has one card gateway or the other (2 MPGS, 5 CyberSource),
+     * and one American Express type.
      *
-     * Apple Pay is two entries, the two Hesabe's own page lists. "Apple Pay" stands for the
-     * types 9 MPGS, 10 CyberSource, 13 KNET international and 14 American Express, and "Apple
-     * Pay (KNET)" for 11 KNET debit and 12 KNET credit. On the sandbox in December 2026 a
-     * session of type 10 or 13 opens Hesabe's page with "Apple Pay", one of type 11 with "Apple
-     * Pay (Knet)", and one of type 9 with both.
+     * Apple Pay is two entries, the two Hesabe's own page lists. Hesabe names one type for
+     * each (December 2026): "Apple Pay" opens 13, its credit type, and "Apple Pay (KNET)" opens
+     * 11, KNET debit. The other types stand in on an account without those: 9 MPGS, 10
+     * CyberSource and 14 American Express for "Apple Pay", 12 KNET credit for "Apple Pay
+     * (KNET)". On the sandbox in December 2026 a session of type 13 or 10 opens Hesabe's page
+     * with "Apple Pay", one of type 11 with "Apple Pay (Knet)", and one of type 9 with both.
      *
      * Deema (18) is paid on Deema's own page. Hesabe starts a Deema session only for an amount
      * in its range: see HesabeException::AMOUNT_OUT_OF_RANGE.
@@ -35,7 +37,7 @@ final class Methods
         'knet' => [1],
         'card' => [2, 5],
         'amex' => [7, 8],
-        'applepay' => [9, 10, 13, 14],
+        'applepay' => [13, 9, 10, 14],
         'applepay_knet' => [11, 12],
         'googlepay' => [16],
         'samsungpay' => [20],

@@ -2,7 +2,7 @@
   "name": "Hesabe",
   "description": "Payments with Hesabe: KNET, cards, American Express, Apple Pay, Google Pay, Samsung Pay and Deema, each listed on the checkout.",
   "code": "hesabe",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "author": "Hesabe",
   "link": "https://www.hesabe.com"
 }

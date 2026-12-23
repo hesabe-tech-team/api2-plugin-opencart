@@ -136,9 +136,9 @@ payment type `13`, Hesabe's credit type for Apple Pay, and **Apple Pay (KNET)** 
 `11`, KNET debit: the two types Hesabe names for Apple Pay. On an account without `13`,
 **Apple Pay** opens `9` (MPGS), `10` (CyberSource) or `14` (American Express). On one
 without `11`, **Apple Pay (KNET)** opens `12` (KNET credit). Each entry is listed when
-the account has one of its types. On the sandbox account in December 2026 a session of
-type `13` opens Hesabe's page with Apple Pay alone, and one of type `11` with Apple Pay
-(KNET) alone.
+the account has one of its types. On the sandbox account on 23 December 2026 a session
+of type `13` opens Hesabe's page with the Apple Pay button alone, and one of type `11`
+with "Apple Pay (Knet only)" alone.
 
 The Apple Pay entries, Google Pay and Samsung Pay are listed for every shopper, whatever
 their device. Tick them when your shoppers can use them.
@@ -167,9 +167,15 @@ sandbox cards:
 | American Express, approved | `340000000002708`, expiry `09/30`, CVV `1000` |
 | American Express, declined | `370000000000002`, expiry `09/30`, CVV `1000` |
 
-Deema has no card: its sandbox page asks for a mobile number, and an order needs 10.000
-KWD or more to reach it. The Apple Pay, Google Pay and Samsung Pay entries open Hesabe's
-page, where paying needs a device with that wallet.
+Deema has no card of its own. Its sandbox page asks for the mobile number and the
+six-digit code of a Deema test account, which Hesabe gives on request. Sign in, pick a
+plan, choose KNET for the first instalment and pay it with the KNET test card. The order
+has to be 10.000 KWD or more, or the checkout does not list Deema. The test account is
+shared: when instalments of earlier test purchases are overdue, Deema asks for them
+first, and the KNET test card pays those as well.
+
+The Apple Pay, Google Pay and Samsung Pay entries open Hesabe's page, where paying needs
+a device with that wallet.
 
 On OpenCart 4 the payment methods are one group named **Hesabe**:
 
@@ -178,6 +184,9 @@ On OpenCart 4 the payment methods are one group named **Hesabe**:
 On OpenCart 3 each is an entry of the payment step:
 
 ![The payment methods on the OpenCart 3 checkout](docs/screenshots/oc3-4-checkout.png)
+
+Both pictures are of an order of 12.500 KWD. A smaller order has the same list without
+Deema.
 
 After a payment that Hesabe confirms, the shopper sees OpenCart's own "Your order has
 been placed!" page, the cart is empty, and the order has the paid status with a line in
@@ -222,6 +231,10 @@ production payment has gone through this extension yet.
   order there (OpenCart 3.0 and 4.1). The shopper sees "Confirming your payment", the
   error log says why, and the order is completed the next time Hesabe reports the
   payment: when the shopper presses **Check again**, or with Hesabe's next webhook.
+- **Deema.** The shopper pays Deema in instalments, the first one on Deema's page.
+  Hesabe reports the order's whole amount as paid, and the order gets the paid status
+  like any other (sandbox, December 2026: an order of 12.500 KWD, first instalment 6.250
+  KWD).
 - **Refunds** are made in the Hesabe Merchant Panel. Changing an order's status in
   OpenCart does not move money.
 - **Currencies.** The payment is started in the order's currency. For a currency other
@@ -294,10 +307,39 @@ On Hesabe's sandbox, account `842217`, in shops installed from OpenCart's releas
 archives, with the packages of this repository installed through **Extensions →
 Installer**.
 
+### Version 2.1.1, 23 December 2026
+
+The two OpenCart 3 shops ran 2.1.0 and were updated by uploading the new package. In the
+OpenCart 4.1 shop the extension was removed and installed again. Deema was paid with
+Hesabe's test account for Deema, the first instalment by KNET.
+
+| | OpenCart 4.1.0.4, PHP 8.3 | OpenCart 3.0.5.1, PHP 8.3 | OpenCart 3.0.3.8, PHP 7.4 |
+|---|---|---|---|
+| Remove, install, save the settings, read the account's methods | Pass | Not run | Not run |
+| Update from 2.1.0: settings and entries kept | Not run | Pass | Pass |
+| Orders under 10.000 KWD, the largest 9.500 or 9.000 KWD: Deema is not listed | Pass | Pass | Pass |
+| Deema paid, order of 12.500 KWD | Pass | Pass | Not run |
+| Deema paid, order of 10.000 KWD | Not run | Not run | Pass |
+| Deema cancelled on Deema's page: the order stays unpaid, the cart is kept | Pass | Pass | Pass |
+| Apple Pay opens Hesabe's page for type `13` | Pass | Pass | Pass |
+| Apple Pay (KNET) opens Hesabe's page for type `11` | Pass | Pass | Pass |
+| Google Pay, Samsung Pay entries open Hesabe's page | Pass | Pass | Pass |
+| KNET paid | Pass | Pass | Pass |
+| Visa / Mastercard paid | Pass | Pass | Pass |
+| American Express paid | Pass | Pass | Pass |
+| Shop in KWD, order paid in USD: no Deema at 30.88 USD (9.500 KWD), Deema paid at 40.63 USD | Pass | Not run | Not run |
+| Shop in USD with a rate for KWD: no Deema at 31.50 USD, Deema paid at 40.50 USD | Pass | Pass | Not run |
+| Order in USD that Hesabe counts as under 10.000 KWD: the message, the shopper stays | Not run | Not run | Pass |
+
+The last row is a shop whose rate for USD was 1: an order of 12.000 KWD went to Hesabe
+as 12.000 USD. In the row above it the shop's default currency was USD and its rate for
+KWD 0.3077.
+
 ### Version 2.1.0, 22 December 2026
 
 The OpenCart 3.0.3.8 shop ran 2.0.0 and was updated by uploading the new package. In the
-other two the extension was removed and installed again.
+other two the extension was removed and installed again. Version 2.1.0 listed Deema for
+every order and opened Apple Pay with type `9`, which is what this table shows.
 
 | | OpenCart 4.1.0.4, PHP 8.3 | OpenCart 3.0.5.1, PHP 8.3 | OpenCart 3.0.3.8, PHP 7.4 |
 |---|---|---|---|
@@ -352,16 +394,17 @@ Not run anywhere:
 
 - A payment with Apple Pay, Google Pay or Samsung Pay. Their entries open Hesabe's page
   for that method; nothing was paid there.
-- A payment with Deema. Its entry opens Deema's sandbox page, which asks for a mobile
-  number; nothing was paid there.
+- Deema with a first instalment by card or Apple Pay, and a payment that Deema declines.
+  Deema was paid with KNET for the first instalment, and cancelled on its page.
+- A shop without KWD among its currencies.
 - A Visa or Mastercard that is declined.
 - Production.
 - OpenCart 4.0, OpenCart 2, and a shop with several stores.
 - The settings page in a language other than English.
 
 The tests in `tests/run.php` (encryption against a second implementation, the webhook
-signature, the settlement rules, the settings rules, the language files) pass on every PHP
-from 7.4 to 8.5.
+signature, the settlement rules, the settings rules, the checkout's list for an order's
+total, the language files) pass on every PHP from 7.4 to 8.5.
 
 ## If something goes wrong
 
@@ -402,6 +445,10 @@ from 7.4 to 8.5.
   keys, then: **Extensions → Extensions → Payments**, uninstall **Hesabe**; **Extensions →
   Installer**, uninstall **Hesabe** and delete it; upload and install the new package as
   in step 2, and enter the settings again.
+- **From 2.1.0 to 2.1.1.** Nothing to do after the update. Deema is no longer listed for
+  an order under 10.000 KWD, and on an account that has payment type `13` the **Apple
+  Pay** entry opens it. On OpenCart 4 the settings are entered again, as for every
+  update.
 - **From 2.0.0 to 2.1.0.** Version 2.1.0 lists Apple Pay as two entries and adds Deema.
   On OpenCart 3 the settings stay as they were, with the two new methods not ticked: open
   the Hesabe settings, tick **Apple Pay (KNET)** and **Deema** if you want them, and

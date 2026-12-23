@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 use Hesabe\OpenCart\Client;
 use Hesabe\OpenCart\Crypt;
+use Hesabe\OpenCart\Gateway;
 use Hesabe\OpenCart\HesabeException;
 use Hesabe\OpenCart\Methods;
 use Hesabe\OpenCart\Settings;
@@ -224,6 +225,96 @@ check('a method the account lacks is not offered', !Methods::isAvailable('amex',
 check('a ticked method is offered before the account was read', Methods::isAvailable('amex', []));
 check('the Hesabe page is always offered', Methods::isAvailable(Methods::ALL, [1]));
 check('an unknown method is not offered', !Methods::isAvailable('cash', []) && !Methods::isKnown('cash'));
+check('Deema takes an order of 10.000 KWD', Methods::takes('deema', 10.0) && Methods::takes('deema', 5000.0));
+check('Deema does not take an order of 9.999 KWD', !Methods::takes('deema', 9.999) && !Methods::takes('deema', 0.2));
+check('an amount counts to three decimals', Methods::takes('deema', 9.9996) && !Methods::takes('deema', 9.9994));
+check('a method without a minimum takes any order', Methods::takes('knet', 0.2) && Methods::takes(Methods::ALL, 0.2));
+
+// --- Gateway: what the checkout lists for an order ---
+
+/** OpenCart's registry, as far as the checkout's list reads it. */
+final class FakeRegistry
+{
+    /** @var array<string, object> */
+    private $things;
+
+    /**
+     * @param array<string, mixed>  $settings   The shop's settings, by key.
+     * @param array<string, float>  $currencies The shop's currencies and their rates.
+     */
+    public function __construct(array $settings, array $currencies)
+    {
+        $this->things = [
+            'config' => new class($settings) {
+                /** @var array<string, mixed> */
+                private $settings;
+
+                public function __construct(array $settings)
+                {
+                    $this->settings = $settings;
+                }
+
+                public function get(string $key)
+                {
+                    return $this->settings[$key] ?? null;
+                }
+            },
+            // The two methods of OpenCart's currency library the list uses, as OpenCart writes them.
+            'currency' => new class($currencies) {
+                /** @var array<string, float> */
+                private $currencies;
+
+                public function __construct(array $currencies)
+                {
+                    $this->currencies = $currencies;
+                }
+
+                public function has(string $currency): bool
+                {
+                    return isset($this->currencies[$currency]);
+                }
+
+                public function convert(float $value, string $from, string $to): float
+                {
+                    return $value * (($this->currencies[$to] ?? 1) / ($this->currencies[$from] ?? 1));
+                }
+            },
+        ];
+    }
+
+    public function get(string $key)
+    {
+        return $this->things[$key] ?? null;
+    }
+}
+
+/**
+ * @param array<string, mixed> $changes    Settings that differ from a shop with every method ticked.
+ * @param array<string, float> $currencies The shop's currencies and their rates.
+ */
+function checkout(array $changes = [], array $currencies = ['KWD' => 1.0, 'USD' => 3.25]): Gateway
+{
+    return new Gateway(new FakeRegistry($changes + [
+        'config_currency' => 'KWD',
+        'payment_hesabe_status' => 1, 'payment_hesabe_merchant_code' => '000000', 'payment_hesabe_access_code' => ACCESS,
+        'payment_hesabe_secret_key' => SECRET, 'payment_hesabe_iv_key' => IV, 'payment_hesabe_display' => 'methods',
+        'payment_hesabe_methods' => ['knet', 'card', 'deema'], 'payment_hesabe_account_types' => [1, 2, 18],
+    ], $currencies));
+}
+
+same('an order of 10.000 KWD lists Deema', ['knet', 'card', 'deema'], checkout()->listedMethods(10.0));
+same('an order of 9.999 KWD does not list Deema', ['knet', 'card'], checkout()->listedMethods(9.999));
+same('without a total every ticked method is listed', ['knet', 'card', 'deema'], checkout()->listedMethods());
+same('a shop with Deema alone lists nothing for a small order', [], checkout(['payment_hesabe_methods' => ['deema']])->listedMethods(1.5));
+same('a shop with Deema alone lists it from the minimum', ['deema'], checkout(['payment_hesabe_methods' => ['deema']])->listedMethods(12.5));
+same('the one entry is listed for any order', [Methods::ALL], checkout(['payment_hesabe_display' => 'page'])->listedMethods(1.5));
+same('an account without Deema never lists it', ['knet', 'card'], checkout(['payment_hesabe_account_types' => [1, 2]])->listedMethods(50.0));
+same('a shop that is switched off lists nothing', [], checkout(['payment_hesabe_status' => 0])->listedMethods(50.0));
+// A shop that keeps its prices in USD: 1 USD is 0.307 KWD at the shop's rate.
+$dollars = ['USD' => 1.0, 'KWD' => 0.307];
+same('32.000 USD is under the minimum at the shop\'s rate', ['knet', 'card'], checkout(['config_currency' => 'USD'], $dollars)->listedMethods(32.0));
+same('33.000 USD is over the minimum at the shop\'s rate', ['knet', 'card', 'deema'], checkout(['config_currency' => 'USD'], $dollars)->listedMethods(33.0));
+same('a shop without KWD lists Deema and leaves the amount to Hesabe', ['knet', 'card', 'deema'], checkout(['config_currency' => 'USD'], ['USD' => 1.0])->listedMethods(1.5));
 
 // --- Settings ---
 

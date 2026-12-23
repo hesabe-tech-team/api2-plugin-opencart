@@ -30,8 +30,7 @@ final class Methods
      * (KNET)". On the sandbox in December 2026 a session of type 13 or 10 opens Hesabe's page
      * with "Apple Pay", one of type 11 with "Apple Pay (Knet)", and one of type 9 with both.
      *
-     * Deema (18) is paid on Deema's own page. Hesabe starts a Deema session only for an amount
-     * in its range: see HesabeException::AMOUNT_OUT_OF_RANGE.
+     * Deema (18) is paid on Deema's own page, and has a smallest order: see MINIMUM_KWD.
      */
     private const TYPES = [
         'knet' => [1],
@@ -42,6 +41,15 @@ final class Methods
         'googlepay' => [16],
         'samsungpay' => [20],
         'deema' => [18],
+    ];
+
+    /**
+     * The smallest order a method takes, in KWD. Deema requires 10.000 KWD (Hesabe, December
+     * 2026): on the sandbox a Deema session of 9.999 KWD is refused with
+     * HesabeException::AMOUNT_OUT_OF_RANGE, and one of 10.000 KWD opens.
+     */
+    private const MINIMUM_KWD = [
+        'deema' => 10.0,
     ];
 
     /**
@@ -73,6 +81,15 @@ final class Methods
         }
 
         return !$accountTypes || (bool)array_intersect(self::TYPES[$key], $accountTypes);
+    }
+
+    /**
+     * Whether a method takes an order of this many KWD. The amount counts to three decimals,
+     * as it is sent to Hesabe.
+     */
+    public static function takes(string $key, float $kwd): bool
+    {
+        return !isset(self::MINIMUM_KWD[$key]) || round($kwd, 3) >= self::MINIMUM_KWD[$key];
     }
 
     /**

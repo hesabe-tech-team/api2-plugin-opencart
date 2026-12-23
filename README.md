@@ -143,11 +143,16 @@ type `13` opens Hesabe's page with Apple Pay alone, and one of type `11` with Ap
 The Apple Pay entries, Google Pay and Samsung Pay are listed for every shopper, whatever
 their device. Tick them when your shoppers can use them.
 
-Deema is Hesabe's buy now, pay later method. Hesabe starts a Deema payment only for an
-amount in Deema's range: on the sandbox in December 2026 that is 10.000 KWD or more
-(9.999 KWD is refused; so is 30.000 USD, and 40.000 USD is accepted). The entry is listed
-for every order. A shopper who picks it for a smaller one stays on the checkout and
-reads "This payment method is not available for the total of this order. Choose another
+Deema is Hesabe's buy now, pay later method. It takes orders of 10.000 KWD or more, so
+the checkout lists it from that total and leaves it out of a smaller order. The total is
+compared in KWD. A shop whose default currency is another one has the total converted at
+its own rate for KWD, and a shop without KWD among its currencies lists Deema for every
+order.
+
+Hesabe checks the amount again when the payment starts: on the sandbox in December 2026
+it refuses 9.999 KWD and accepts 10.000 KWD, and it refuses 30.000 USD and accepts 40.000
+USD. A shopper whose order Hesabe refuses for its amount stays on the checkout and reads
+"This payment method is not available for the total of this order. Choose another
 payment method."
 
 ## Step 4. Make a test payment
@@ -241,7 +246,7 @@ package; the OpenCart 3 package has the same files under `upload/`, with OpenCar
 
 | File | What it does |
 |---|---|
-| `catalog/model/payment/hesabe.php` | Lists the payment methods on the checkout. |
+| `catalog/model/payment/hesabe.php` | Lists the payment methods on the checkout, for the order's total. |
 | `catalog/controller/payment/hesabe.php` | The confirm button, the way out to Hesabe (`confirm`), the way back (`callback`, `complete`) and the webhook (`webhook`). |
 | `core/Gateway.php` | Starts the payment session and records it; handles the return and the webhook. |
 | `core/Client.php`, `core/Crypt.php` | The calls to Hesabe: checkout, Transaction Enquiry, the account's methods. AES-256-CBC, as Hesabe's API asks. |
@@ -364,6 +369,7 @@ from 7.4 to 8.5.
   sentence that follows is Hesabe's reason. Check the four values and the environment.
 - **A method is missing from the checkout.** It is not ticked, or the settings page
   marks it **Not on this Hesabe account**. Ask Hesabe to enable it, then save again.
+  Deema is listed only for an order of 10.000 KWD or more.
 - **No Hesabe entry at all.** The status is off, a key is empty, the cart holds a
   subscription or recurring product, or the billing address is outside the geo zone.
 - **On OpenCart 3, a method's row was uninstalled by hand.** Save the Hesabe settings
@@ -372,7 +378,10 @@ from 7.4 to 8.5.
   is in OpenCart's error log, in a line that starts with "Hesabe:".
 - **"This payment method is not available for the total of this order."** Hesabe refused
   the session because the amount is outside the method's range (code 527 in the error
-  log). Deema is the method that has one.
+  log). Deema is the method that has one. The checkout leaves Deema out of an order under
+  10.000 KWD, so this is an order in another currency that Hesabe counts as less in KWD
+  than the shop does: check the shop's rates under **System → Localisation →
+  Currencies**.
 - **The shopper paid and the order is still missing.** The shopper did not come back and
   the webhook did not reach the shop. Hesabe must be able to reach the shop's address
   over the internet. Find the payment in the Merchant Panel by the order number, then

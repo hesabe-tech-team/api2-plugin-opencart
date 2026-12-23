@@ -304,7 +304,9 @@ final class Settlement
             $timed[] = [self::kuwaitTime($attempt['datetime'] ?? '') ?? PHP_INT_MAX, $position, $attempt];
         }
         // The position settles a tie: usort() keeps equal items in order only from PHP 8.0.
-        usort($timed, static fn(array $a, array $b): int => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
+        usort($timed, static function (array $a, array $b): int {
+            return [$a[0], $a[1]] <=> [$b[0], $b[1]];
+        });
 
         return array_column($timed, 2);
     }

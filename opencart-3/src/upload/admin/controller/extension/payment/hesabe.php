@@ -11,7 +11,7 @@ use Hesabe\OpenCart\Settings;
  * The Hesabe settings page.
  *
  * OpenCart 3 shows one entry per payment extension on the checkout. So that each payment method
- * is its own entry, each has a small extension of its own (hesabe_knet, hesabe_card and so on),
+ * is its own entry, each has a small extension of its own (hesabe_method_knet and so on),
  * which this one installs, switches on and off, and removes. Their settings are all here.
  */
 class ControllerExtensionPaymentHesabe extends Controller {

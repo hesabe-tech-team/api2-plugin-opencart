@@ -313,6 +313,8 @@ final class Gateway
             $parts[] = Text::plain($json['response']['resultCode'] ?? '', 40);
         }
 
-        return implode(' ', array_filter($parts, static fn(string $part): bool => $part !== ''));
+        return implode(' ', array_filter($parts, static function (string $part): bool {
+            return $part !== '';
+        }));
     }
 }

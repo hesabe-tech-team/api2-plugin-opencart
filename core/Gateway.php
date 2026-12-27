@@ -72,9 +72,17 @@ final class Gateway
      * The methods the checkout lists, in the order the settings page shows them. One entry,
      * Methods::ALL, when the merchant chose Hesabe's own page or ticked nothing.
      *
+     * Given the order's total, a method is left out of an order under its minimum, which keeps
+     * Deema off a checkout it cannot take. The minimum is in KWD. A total the shop cannot turn
+     * into KWD leaves the method listed, and Hesabe then refuses a session that is too small.
+     *
+     * @param float|null $total The order's total in the shop's default currency, as OpenCart
+     *                          hands it to a payment extension. Null lists the methods for
+     *                          any amount.
+     *
      * @return array<int, string>
      */
-    public function listedMethods(): array
+    public function listedMethods(?float $total = null): array
     {
         if (!$this->isConfigured()) {
             return [];
@@ -92,7 +100,32 @@ final class Gateway
             }
         }
 
-        return $listed ?: [Methods::ALL];
+        if (!$listed) {
+            return [Methods::ALL];
+        }
+        $kwd = $total === null ? null : $this->inKwd($total);
+        if ($kwd === null) {
+            return $listed;
+        }
+
+        return array_values(array_filter($listed, static function (string $key) use ($kwd): bool {
+            return Methods::takes($key, $kwd);
+        }));
+    }
+
+    /**
+     * A total of the shop's default currency in KWD, at the shop's own rate. Null when the shop
+     * does not have KWD among its currencies, so the amount in KWD is not known.
+     */
+    private function inKwd(float $total): ?float
+    {
+        $currency = $this->registry->get('currency');
+        $default = (string)$this->config->get('config_currency');
+        if (!$currency->has('KWD') || !$currency->has($default)) {
+            return null;
+        }
+
+        return (float)$currency->convert($total, $default, 'KWD');
     }
 
     /**

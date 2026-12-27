@@ -11,7 +11,9 @@ final class HesabeException extends \RuntimeException
     /**
      * Hesabe's code for an amount outside the range of the payment type that was asked for:
      * "Amount is not valid for the selected payment type. It must be within the allowed range."
-     * A Deema session is refused with it under 10.000 KWD (sandbox, December 2026).
+     * A Deema session is refused with it under 10.000 KWD (sandbox, December 2026). The checkout
+     * lists Deema from that amount, so a shopper meets this refusal only where the shop's amount
+     * in KWD is not known or differs from Hesabe's.
      */
     public const AMOUNT_OUT_OF_RANGE = 527;
 }

@@ -22,9 +22,19 @@ class Hesabe extends \Opencart\System\Engine\Model {
 			return [];
 		}
 
+		// The order's total, read the way OpenCart's own free checkout reads it. It decides
+		// whether a method with a minimum, which is Deema, is listed.
+		$totals = [];
+		$taxes = $this->cart->getTaxes();
+		$total = 0;
+
+		$this->load->model('checkout/cart');
+
+		($this->model_checkout_cart->getTotals)($totals, $taxes, $total);
+
 		$option_data = [];
 
-		foreach ((new Gateway($this->registry))->listedMethods() as $method) {
+		foreach ((new Gateway($this->registry))->listedMethods((float)$total) as $method) {
 			$option_data[$method] = [
 				'code' => 'hesabe.' . $method,
 				'name' => $this->language->get('text_method_' . $method)

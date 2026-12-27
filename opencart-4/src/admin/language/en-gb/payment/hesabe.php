@@ -44,7 +44,7 @@ $_['help_environment']       = 'Each environment has its own four keys. Sandbox 
 $_['help_keys']              = 'From the Hesabe Merchant Panel, under Profile, Merchant Keys.';
 $_['help_secret_key']        = '32 characters.';
 $_['help_iv_key']            = '16 characters.';
-$_['help_methods']           = 'The checkout lists the ticked methods that the Hesabe account has. Saving reads the account\'s methods from Hesabe.';
+$_['help_methods']           = 'The checkout lists the ticked methods that the Hesabe account has. Deema is listed for orders of 10.000 KWD or more. Saving reads the account\'s methods from Hesabe.';
 $_['help_order_status']      = 'The status an order gets when Hesabe confirms its payment. An unpaid order stays a missing order.';
 
 // Error

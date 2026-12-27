@@ -27,7 +27,8 @@ class ModelExtensionPaymentHesabe extends Model {
 
 		$gateway = new Gateway($this->registry);
 
-		$position = array_search($this->method, $gateway->listedMethods(), true);
+		// The total decides whether a method with a minimum, which is Deema, is listed.
+		$position = array_search($this->method, $gateway->listedMethods((float)$total), true);
 
 		if ($position === false) {
 			return array();
